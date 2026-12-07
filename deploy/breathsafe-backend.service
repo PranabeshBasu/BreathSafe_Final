@@ -1,0 +1,18 @@
+[Unit]
+Description=BreathSafe backend API (FastAPI/uvicorn)
+Documentation=file://@PROJECT_DIR@/deploy/README.md
+# Never give up restarting, even if it crashes over and over.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=@PROJECT_DIR@/backend
+ExecStart=@PROJECT_DIR@/backend/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 5000 --reload
+Restart=always
+RestartSec=3
+# Kill the whole process group/tree on stop so ports are always released.
+KillMode=control-group
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

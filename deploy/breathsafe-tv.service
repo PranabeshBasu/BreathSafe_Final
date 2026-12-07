@@ -1,0 +1,17 @@
+[Unit]
+Description=BreathSafe TV frontend (Vite dev server, port 5174)
+Documentation=file://@PROJECT_DIR@/deploy/README.md
+After=breathsafe-backend.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=@PROJECT_DIR@/frontend_TV
+ExecStart=@PROJECT_DIR@/deploy/run-node.sh npm run dev
+Restart=always
+RestartSec=3
+KillMode=control-group
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target
