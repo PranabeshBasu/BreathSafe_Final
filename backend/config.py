@@ -59,3 +59,5 @@ CORS_ORIGINS = [
 ]
 # TV opened from another device? add its address in .env, e.g. CORS_EXTRA=http://192.168.1.20:5174
 CORS_ORIGINS += [o.strip() for o in os.environ.get("CORS_EXTRA", "").split(",") if o.strip()]
+# Access token protecting the Wi-Fi management API
+WIFI_MANAGER_TOKEN = os.environ.get("BREATHESAFE_WIFI_TOKEN", "").strip()
