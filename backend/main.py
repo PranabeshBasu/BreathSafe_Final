@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from config import CORS_ORIGINS, FRONTEND_DIST, POLL_SECONDS
-from routes import analytics, history, live
+from routes import analytics, history, live, network
 from schemas import HealthResponse
 from services import history as history_service
 from services.inference import models_loaded
@@ -43,6 +43,7 @@ app.add_middleware(
 app.include_router(live.router, prefix="/api")
 app.include_router(history.router, prefix="/api")
 app.include_router(analytics.router, prefix="/api")
+app.include_router(network.router, prefix="/api")
 
 
 @app.get("/api/health", response_model=HealthResponse)

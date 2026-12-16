@@ -1,3 +1,3 @@
-from . import analytics, history, live
+from . import analytics, history, live, network
 
-__all__ = ["analytics", "history", "live"]
+__all__ = ["analytics", "history", "live", "network"]

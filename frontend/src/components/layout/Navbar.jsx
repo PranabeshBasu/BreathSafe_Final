@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { Activity, LayoutDashboard } from "lucide-react";
 import ThemeToggle from "../common/ThemeToggle";
+import WifiManager from "./WifiManager";
 import SoundToggle from "../common/SoundToggle";
 import { RotationBar, RotationToggle } from "../common/RotationControls";
 import { useData } from "../../context/DataContext";
@@ -81,6 +82,7 @@ export default function Navbar() {
                 : "No data yet"}
             </span>
           </div>
+          <WifiManager />
           <RotationToggle />
           <SoundToggle />
           <ThemeToggle />
