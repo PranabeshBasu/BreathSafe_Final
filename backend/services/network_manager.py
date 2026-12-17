@@ -1,7 +1,5 @@
-import os
 import shutil
 import subprocess
-import tempfile
 import threading
 import time
 import uuid
@@ -15,7 +13,7 @@ _jobs = {}
 _jobs_lock = threading.Lock()
 
 
-def _run_nmcli(args, timeout=15, error_message=None):
+def _run_nmcli(args, timeout=15, input_text=None, error_message=None):
     if shutil.which("nmcli") is None:
         raise NetworkManagerError(
             "NetworkManager's nmcli command is not installed or available."
@@ -28,6 +26,7 @@ def _run_nmcli(args, timeout=15, error_message=None):
     try:
         result = subprocess.run(
             ["nmcli", *args],
+            input=input_text,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -230,7 +229,6 @@ def _prune_jobs():
 
 def _connect_worker(job_id, ssid, password):
     _update_job(job_id, "connecting", "Connecting the Raspberry Pi to Wi-Fi.")
-    password_file = None
 
     try:
         status = get_status()
@@ -243,24 +241,16 @@ def _connect_worker(job_id, ssid, password):
             "device", "wifi", "connect", ssid,
             "ifname", device,
         ]
+        input_text = None
 
         if password is not None:
-            with tempfile.NamedTemporaryFile(
-                mode="w",
-                encoding="utf-8",
-                prefix="breathsafe-wifi-",
-                delete=False,
-            ) as secret_file:
-                password_file = secret_file.name
-                os.chmod(password_file, 0o600)
-                secret_file.write(
-                    "802-11-wireless-security.psk:" + password + chr(10)
-                )
-            args = ["--passwd-file", password_file, *args]
+            args.insert(0, "--ask")
+            input_text = password + "\n"
 
         _run_nmcli(
             args,
             timeout=60,
+            input_text=input_text,
             error_message=(
                 "Connection failed. Check the password, Wi-Fi signal, "
                 "and NetworkManager permissions, then try again."
@@ -275,12 +265,6 @@ def _connect_worker(job_id, ssid, password):
             "failed",
             "The connection could not be completed. Please try again.",
         )
-    finally:
-        if password_file:
-            try:
-                os.unlink(password_file)
-            except OSError:
-                pass
 
 
 def start_connection(ssid, password=None):
